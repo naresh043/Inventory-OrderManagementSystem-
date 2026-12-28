@@ -15,7 +15,8 @@
 ## 1. Completed Milestones
 
 ### Monorepo & Git Consolidation
-- [x] Removed nested `server/.git` (previously clean & synced with `role-bases-backend` `f91e4bf`); single root `.git` maintained.
+- [x] Removed nested `server/.git` and `server/.gitignore` so `server/` contains zero Git metadata files; root `.git` and root `.gitignore` manage the entire monorepo.
+- [x] Configured flexible local/cloud API URLs (`client/src/config/env.js`) and local/cloud CORS allowlist (`server/src/config/cors.js`, configurable via `CLIENT_URL` and `CORS_ORIGINS`).
 - [x] Confirmed all 59 moved `client/` files matched root `HEAD` (`10c4c76`) byte-for-byte prior to edits.
 - [x] Added root [package.json](../package.json), [README.md](../README.md), and [.gitignore](../.gitignore).
 - [x] Added `.env.example` templates and `.gitignore` secret protection in both `client/` and `server/`.
@@ -94,7 +95,7 @@
 ### P0 — Critical (Do Before / Right After Push)
 1. **Rotate exposed credentials**: `server/.env` (`JWT_SECRET`, `GEMINI_API_KEY`) was previously committed in `role-bases-backend`, root `.env` was previously committed in this repo, and the MongoDB Atlas URI was previously hardcoded in `server/src/config/db.js`. Rotate all three credentials and update local/hosted env vars.
 2. **Reconcile root Git branch with `origin/main`**: Local `main` (`10c4c76`) is behind `origin/main` (`3f62de9`, which adds `LICENSE`, `.env.example`, `.gitignore`, and removes `.env`). Reconcile cleanly before pushing so you don't hit a fast-forward conflict.
-3. **Update `client/.env` for local development**: Local `client/.env` currently sets `VITE_API_URL=https://role-bases-backend.onrender.com/api/v1`. Point it to `http://localhost:3000/api/v1` when testing local `server/` changes.
+3. **Set your hosted frontend URL for CORS**: Local Vite origins (`localhost:5173`, `127.0.0.1:5173`, `localhost:4173`, `127.0.0.1:4173`) are allowed by default in `server/src/config/cors.js`. Add your deployed Netlify/frontend URL to `CLIENT_URL` or `CORS_ORIGINS` in Render (and local `server/.env` if testing from a hosted origin). `client/src/config/env.js` now automatically targets `http://localhost:3000/api/v1` during `npm run dev` and `https://role-bases-backend.onrender.com/api/v1` during `npm run build` unless overridden by `VITE_API_URL`.
 
 ### P1 — High (Functional & Security Improvements)
 4. **Server/client pagination mismatch**: `GET /api/v1/products` defaults to `limit=10` and `GET /api/v1/users` defaults to `limit=5`, while `ProductList`, `CurrentStockTable`, `OrderForm`, and `UserList` never send `page`/`limit` and paginate client-side. Extra records beyond page 1 are silently omitted until lazy server-side pagination is wired.

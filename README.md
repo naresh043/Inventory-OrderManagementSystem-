@@ -44,8 +44,8 @@ cd ../server && npm install
 
 Copy the example env files and fill in your values (real `.env` files are gitignored):
 
-- `server/.env.example` -> `server/.env`
-- `client/.env.example` -> `client/.env`
+- `server/.env.example` -> `server/.env` (set `DB_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, and your hosted frontend URL in `CLIENT_URL` / `CORS_ORIGINS`; local Vite origins are allowed automatically in `server/src/config/cors.js`).
+- `client/.env.example` -> `client/.env` (optional: `client/src/config/env.js` automatically uses `http://localhost:3000/api/v1` in `npm run dev` and `https://role-bases-backend.onrender.com/api/v1` in `npm run build`; set `VITE_API_URL` only to override).
 
 ### 3. Run Locally
 

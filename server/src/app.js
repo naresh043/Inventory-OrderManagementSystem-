@@ -1,11 +1,12 @@
 const express = require("express");
 require("dotenv").config();
 const cors = require("cors");
+const { corsOptions } = require("./config/cors");
 const { errorResponse } = require("./utils/response");
 
 const app = express();
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.use("/api/v1/auth", require("./routes/authRoutes"));
@@ -33,6 +34,13 @@ app.use((err, req, res, next) => {
   }
 
   const statusCode = err.status || err.statusCode || 500;
+  const code =
+    statusCode === 400
+      ? "VALIDATION_ERROR"
+      : statusCode === 403
+      ? "FORBIDDEN"
+      : "INTERNAL_ERROR";
+
   return errorResponse({
     res,
     message:
@@ -40,7 +48,7 @@ app.use((err, req, res, next) => {
         ? "Invalid request payload"
         : err.message || "Internal server error",
     statusCode,
-    code: statusCode === 400 ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
+    code,
   });
 });
 

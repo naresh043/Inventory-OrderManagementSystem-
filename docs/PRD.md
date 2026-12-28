@@ -131,6 +131,8 @@ Inventory-OrderManagementSystem-/
 │       │   ├── axiosConfig.js        # Axios instance with Bearer JWT & 401 redirect
 │       │   ├── productApi.js         # Axios product API helpers (unused by UI)
 │       │   └── usersApi.js           # Axios user API helpers (used by userSlice)
+│       ├── config/
+│       │   └── env.js                # Auto-selects local vs cloud API URL (env-overridable)
 │       ├── assets/
 │       │   ├── react.svg
 │       │   └── styles/global.css     # Base margin/padding reset
@@ -189,7 +191,6 @@ Inventory-OrderManagementSystem-/
 └── server/
     ├── .env                          # Local backend env (gitignored)
     ├── .env.example                  # Backend env template
-    ├── .gitignore
     ├── package.json
     ├── package-lock.json
     ├── README.md
@@ -197,7 +198,9 @@ Inventory-OrderManagementSystem-/
         ├── app.js                    # Express app, CORS, routes, 404 & error handlers
         ├── server.js                 # Loads env, connects MongoDB, starts HTTP server
         ├── testGeminiModels.js       # Utility script to list Gemini models
-        ├── config/db.js              # Mongoose connection via process.env.DB_URL
+        ├── config/
+        │   ├── cors.js               # Local + cloud CORS origin allowlist
+        │   └── db.js                 # Mongoose connection via process.env.DB_URL
         ├── controllers/
         │   ├── aiController.js
         │   ├── authController.js
@@ -474,13 +477,15 @@ erDiagram
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
-| `VITE_API_URL` | `http://localhost:3000/api/v1` | Backend API base URL (falls back to `http://localhost:3000/api/v1`) |
+| `VITE_API_URL` | `http://localhost:3000/api/v1` or `https://role-bases-backend.onrender.com/api/v1` | Optional override; `client/src/config/env.js` auto-selects local in `vite dev` and cloud in `vite build` |
 
 **Server (`server/.env.example`)**
 
 | Variable | Example | Purpose |
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP server port |
+| `CLIENT_URL` | `https://your-frontend-site.netlify.app` | Single hosted frontend URL added to CORS allowlist |
+| `CORS_ORIGINS` | `http://localhost:5173,https://your-frontend-site.netlify.app` | Comma-separated hosted/custom CORS origins (local Vite dev/preview origins are allowed by default in `server/src/config/cors.js`) |
 | `DB_URL` | `mongodb+srv://...` | MongoDB connection string (required) |
 | `JWT_SECRET` | strong random string | Access token signing secret (required) |
 | `JWT_EXPIRES_IN` | `1d` | Access token TTL |
