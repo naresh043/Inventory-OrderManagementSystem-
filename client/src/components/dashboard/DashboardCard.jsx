@@ -1,20 +1,22 @@
-import { Card } from "primereact/card";
+import { Card } from "../ui/Card";
 
-const DashboardCard = ({ title, value, danger }) => {
+const DashboardCard = ({ title, value, danger, sublabel }) => {
   return (
     <Card
-      className={`text-center border-l-4 ${
-        danger ? "border-red-500" : "border-blue-500"
-      }`}
+      hover
+      className={`p-5 border-l-4 ${danger ? "border-l-rose-500" : "border-l-brand-600"}`}
     >
-      <p className="text-gray-500 text-sm">{title}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
+        {title}
+      </p>
       <p
-        className={`text-3xl font-bold ${
-          danger ? "text-red-600" : ""
+        className={`mt-1.5 text-3xl font-display font-bold tabular-nums ${
+          danger ? "text-rose-600" : "text-ink"
         }`}
       >
-        {value}
+        {value ?? "—"}
       </p>
+      {sublabel && <p className="mt-1 text-xs text-ink-muted">{sublabel}</p>}
     </Card>
   );
 };

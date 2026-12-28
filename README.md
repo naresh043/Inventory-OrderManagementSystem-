@@ -1,12 +1,20 @@
-# Inventory & Order Management System
+# StockPulse — Inventory & Order Management System
 
 Full-stack Role-Based Inventory & Order Management System maintained in a single monorepo repository.
+
+## Live Demo Credentials (Judges & Interviewers)
+
+Click **Try Live Demo** on `/` or **Launch Live Demo** on `/login` — or sign in with:
+
+| Email | Password | Default Role | Mode |
+| --- | --- | --- | --- |
+| `demo@stockpulse.app` | `Demo@2026` | `admin` | Isolated browser sandbox with instant **Admin / Sales / Warehouse / Viewer** switcher, Reset Data, and full simulated CRUD (never touches production DB). |
 
 ## Repository Structure
 
 ```text
 .
-├── client/          # React 19 + Vite + Redux Toolkit + PrimeReact + Tailwind CSS v4 frontend
+├── client/          # React 19 + Vite 7 + Tailwind CSS v4 + Framer Motion + Recharts + Redux Toolkit frontend
 ├── server/          # Node.js + Express 5 + MongoDB (Mongoose 9) REST API backend
 ├── package.json     # Root helper scripts for client and server
 └── .gitignore       # Shared ignore rules (including .env and node_modules)

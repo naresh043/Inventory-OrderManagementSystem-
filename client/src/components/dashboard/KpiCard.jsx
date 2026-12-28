@@ -1,21 +1,16 @@
-const KpiCard = ({ title, value, danger }) => (
-  <div
-    className={`bg-white rounded-lg px-4 py-3 border w-full min-w-0 ${
-      danger ? "border-red-200" : "border-gray-100"
-    }`}
-  >
-    <p className="text-xs text-gray-500 leading-tight">
-      {title}
-    </p>
+import StatCard from "../ui/StatCard";
 
-    <p
-      className={`text-xl font-semibold leading-tight mt-1 ${
-        danger ? "text-red-600" : "text-gray-900"
-      }`}
-    >
-      {value}
-    </p>
-  </div>
+const KpiCard = ({ title, value, danger, icon, sublabel, badge, onClick, delay }) => (
+  <StatCard
+    label={title}
+    value={value}
+    sublabel={sublabel}
+    icon={icon}
+    tone={danger ? "amber" : "brand"}
+    badge={badge}
+    onClick={onClick}
+    delay={delay}
+  />
 );
 
 export default KpiCard;

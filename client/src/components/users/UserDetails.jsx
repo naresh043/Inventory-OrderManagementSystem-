@@ -1,84 +1,79 @@
-import { Tag } from "primereact/tag";
-import { Divider } from "primereact/divider";
+import { Calendar, CheckCircle2, Mail, ShieldCheck, Pencil } from "lucide-react";
+import Avatar from "../ui/Avatar";
+import Badge, { RoleBadge } from "../ui/Badge";
+import Button from "../ui/Button";
+import { ROLE_META } from "../../utils/constants";
+import { formatDate } from "../../utils/formatters";
 
-export default function UserDetails({ user }) {
-  const isActive = user.isActive;
+export default function UserDetails({ user, onEdit }) {
+  if (!user) return null;
+  const meta = ROLE_META[user.role] || ROLE_META.viewer;
 
   return (
-    <div className="space-y-6 text-sm">
-      {/* ================= HEADER ================= */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900">
-            {user.name}
-          </h2>
-          <p className="text-xs text-gray-500 mt-1">
-            Email: <span className="font-medium">{user.email}</span>
-          </p>
-        </div>
-
-        <Tag
-          value={isActive ? "Active" : "Inactive"}
-          severity={isActive ? "success" : "danger"}
-          className="px-3 py-1 text-xs"
+    <div className="space-y-6">
+      <div className="relative overflow-hidden rounded-2xl bg-pine-900 p-5 text-white">
+        <div
+          className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-400/20 blur-2xl"
+          aria-hidden="true"
         />
+        <div className="relative flex items-center gap-4">
+          <Avatar name={user.name} role={user.role} size="lg" className="ring-white/25" />
+          <div className="min-w-0">
+            <h3 className="text-lg font-display font-bold truncate">{user.name}</h3>
+            <p className="text-xs text-white/60 truncate">{user.email}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <RoleBadge role={user.role} dark />
+              <Badge tone={user.isActive ? "success" : "danger"} dot>
+                {user.isActive ? "Active" : "Inactive"}
+              </Badge>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <Divider className="!my-2" />
-
-      {/* ================= INFO CARDS ================= */}
-      <div className="grid grid-cols-2 gap-4">
-        {/* Role */}
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-indigo-100">
-            <i className="pi pi-id-card text-indigo-600 text-sm" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-line bg-white p-3.5 flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            <Mail className="h-4 w-4" />
           </div>
-          <div>
-            <p className="text-xs text-gray-500">Role</p>
-            <p className="font-medium text-gray-800 capitalize">
-              {user.role}
-            </p>
+          <div className="min-w-0">
+            <p className="text-[11px] text-ink-muted">Email</p>
+            <p className="text-xs font-semibold text-ink truncate">{user.email}</p>
           </div>
         </div>
-
-        {/* Account Status */}
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-green-100">
-            <i className="pi pi-check-circle text-green-600 text-sm" />
+        <div className="rounded-xl border border-line bg-white p-3.5 flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            <Calendar className="h-4 w-4" />
           </div>
-          <div>
-            <p className="text-xs text-gray-500">Account Status</p>
-            <p className="font-medium text-gray-800">
-              {isActive ? "Enabled" : "Disabled"}
+          <div className="min-w-0">
+            <p className="text-[11px] text-ink-muted">Joined</p>
+            <p className="text-xs font-semibold text-ink">
+              {formatDate(user.createdAt)}
             </p>
           </div>
-        </div>
-
-        {/* Created At */}
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-100">
-            <i className="pi pi-calendar text-blue-600 text-sm" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">Created On</p>
-            <p className="font-medium text-gray-800">
-              {user.createdAt
-                ? new Date(user.createdAt).toLocaleDateString()
-                : "—"}
-            </p>
-          </div>
-        </div>
-
-        {/* Status Badge */}
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <p className="text-xs text-gray-500 mb-1">Current Status</p>
-          <Tag
-            value={isActive ? "Active User" : "Inactive User"}
-            severity={isActive ? "success" : "danger"}
-            className="px-3 py-1 text-xs"
-          />
         </div>
       </div>
+
+      <div className="rounded-2xl border border-line bg-surface-subtle/50 p-4">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted mb-3">
+          <ShieldCheck className="h-4 w-4 text-brand-700" />
+          Granted Capabilities ({meta.label})
+        </p>
+        <ul className="space-y-2">
+          {meta.permissions.map((perm) => (
+            <li key={perm} className="flex items-start gap-2.5 text-xs text-ink-secondary">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>{perm}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {onEdit && (
+        <Button variant="dark" leftIcon={Pencil} className="w-full" onClick={() => onEdit(user)}>
+          Change User Role
+        </Button>
+      )}
     </div>
   );
 }

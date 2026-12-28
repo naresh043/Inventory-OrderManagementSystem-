@@ -1,237 +1,184 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Eye, Pencil, Trash2, Package } from "lucide-react";
+import { formatCurrency, getStockHealth } from "../../utils/formatters";
+import { cn } from "../../utils/cn";
+import EmptyState from "../ui/EmptyState";
+import { TableSkeleton } from "../ui/Skeleton";
+import ProductCard from "./ProductCard";
 
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import { Tag } from "primereact/tag";
-import { Button } from "primereact/button";
-import { Dialog } from "primereact/dialog";
-import { InputText } from "primereact/inputtext";
-import { FilterMatchMode } from "primereact/api";
-import { Toast } from "primereact/toast";
+export default function ProductList({
+  products = [],
+  loading = false,
+  viewMode = "table",
+  canEdit = false,
+  canDelete = false,
+  onView,
+  onEdit,
+  onDelete,
+  emptyAction,
+}) {
+  if (loading) {
+    return viewMode === "grid" ? (
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="h-52 rounded-2xl border border-line skeleton-shimmer"
+          />
+        ))}
+      </div>
+    ) : (
+      <TableSkeleton rows={6} columns={6} />
+    );
+  }
 
-import ProductDetails from "./ProductDetails";
-import ProductForm from "./ProductForm";
-import Loader from "../common/GlobalLoader";
-
-import {
-  useLazyGetApiQuery,
-  useDeleteApiMutation,
-  useUpdateApiMutation,
-} from "../../store/slices/apiSlice";
-
-import useAuth from "../../hooks/useAuth";
-
-export default function ProductList() {
-  const { user } = useAuth();
-  const toast = useRef(null);
-
-  const [getProducts, { data, isFetching }] = useLazyGetApiQuery();
-  const [deleteProduct, { isLoading: isDeleting }] = useDeleteApiMutation();
-  const [updateProduct, { isLoading: isUpdating }] = useUpdateApiMutation();
-
-  const products = data?.data || [];
-
-  const [dialogVisible, setDialogVisible] = useState(false);
-  const [dialogMode, setDialogMode] = useState("view");
-  const [selectedProduct, setSelectedProduct] = useState(null);
-
-  
-  const [searchValue, setSearchValue] = useState("");
-  const filters = useMemo(
-    () => ({
-      global: { value: searchValue, matchMode: FilterMatchMode.CONTAINS },
-    }),
-    [searchValue]
-  );
- 
-  useEffect(() => {
-    getProducts({ url: "/products" });
-  }, [getProducts]);
-
-  const loading = isFetching || isDeleting || isUpdating;
-
-  const canEdit = user?.role === "admin";
-
-  const canDelete = user?.role === "admin";
-
-  /* QUANTITY BADGE */
-  const quantityTemplate = (row) => {
-    const severity =
-      row.stockQuantity === 0
-        ? "danger"
-        : row.stockQuantity <= row.reorderLevel
-        ? "warning"
-        : "success";
-
+  if (products.length === 0) {
     return (
-      <Tag
-        value={row.stockQuantity}
-        severity={severity}
-        className="px-3 py-1 text-xs font-medium rounded-full"
+      <EmptyState
+        icon={Package}
+        title="No products match your view"
+        description="Try adjusting your search or filters, or add a new SKU to the catalog."
+        action={emptyAction}
       />
     );
-  };
+  }
 
-  /* ACTIONS */
-  const actionTemplate = (row) => (
-    <div className="flex items-center gap-2">
-      <Button
-        icon="pi pi-eye"
-        className="p-button-text p-button-sm text-blue-600"
-        onClick={() => {
-          setSelectedProduct(row);
-          setDialogMode("view");
-          setDialogVisible(true);
-        }}
-      />
-
-      {canEdit && (
-        <Button
-          icon="pi pi-pencil"
-          className="p-button-text p-button-sm text-green-600"
-          onClick={() => {
-            setSelectedProduct(row);
-            setDialogMode("edit");
-            setDialogVisible(true);
-          }}
-        />
-      )}
-
-      {canDelete && (
-        <Button
-          icon="pi pi-trash"
-          className="p-button-text p-button-sm text-red-600"
-          onClick={async () => {
-            try {
-              await deleteProduct({
-                url: `/products/${row._id}`,
-              }).unwrap();
-
-              toast.current.show({
-                severity: "success",
-                summary: "Product Deleted",
-                detail: "Product removed successfully",
-                life: 3000,
-              });
-
-              getProducts({ url: "/products" });
-            } catch (error) {
-              toast.current?.show({
-                severity: "error",
-                summary: "Delete Failed",
-                detail: error?.data?.message || "Unable to delete product",
-                life: 3000,
-              });
-            }
-          }}
-        />
-      )}
-    </div>
-  );
+  if (viewMode === "grid") {
+    return (
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
+        {products.map((product) => (
+          <ProductCard
+            key={product._id}
+            product={product}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <>
-      {/* ✅ Toast */}
-      <Toast ref={toast} position="top-right" />
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-line bg-surface-subtle/60 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+            <th className="px-4 py-3">Product</th>
+            <th className="px-3 py-3">SKU</th>
+            <th className="px-3 py-3">Category</th>
+            <th className="px-3 py-3 text-right">Price</th>
+            <th className="px-3 py-3">Stock</th>
+            <th className="px-3 py-3">Status</th>
+            <th className="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/70">
+          {products.map((product) => {
+            const qty = Number(product.stockQuantity) || 0;
+            const threshold = Number(product.reorderLevel) || 10;
+            const health = getStockHealth(qty, threshold);
 
-      <div className="flex justify-end px-1 py-1 border-b border-gray-200">
-        <span className="p-input-icon-left">
-          <i className="pi pi-search text-gray-400 ml-5" />
-          <InputText
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Search products..."
-            className="w-64 pl-10 h-10"
-          />
-        </span>
-      </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <Loader show={loading} />
-
-        <DataTable
-          value={products}
-          dataKey="_id"
-          scrollable
-          scrollHeight="calc(100vh - 260px)"
-          size="small"
-          paginator
-          rows={5}
-          stripedRows
-          rowHover
-          filters={filters}
-          globalFilterFields={["sku", "name", "category"]}
-          emptyMessage="No products found"
-          className="erp-table text-sm [&_.p-datatable-tbody>tr>td]:py-2"
-        >
-          <Column field="sku" header="SKU" sortable />
-          <Column field="name" header="Name" />
-          <Column field="category" header="Category" />
-          <Column header="Quantity" body={quantityTemplate} />
-          <Column header="Actions" body={actionTemplate} />
-        </DataTable>
-
-        {/* DIALOG */}
-        <Dialog
-          header={dialogMode === "view" ? "Product Details" : "Edit Product"}
-          visible={dialogVisible}
-          style={{ width: "480px" }}
-          modal
-          draggable={false}
-          onHide={() => {
-            setDialogVisible(false);
-            setSelectedProduct(null);
-          }}
-        >
-          {selectedProduct && dialogMode === "view" && (
-            <ProductDetails product={selectedProduct} />
-          )}
-
-          {selectedProduct && dialogMode === "edit" && canEdit && (
-            <ProductForm
-              initialData={{
-                name: selectedProduct.name,
-                price: selectedProduct.price,
-                stock: selectedProduct.stockQuantity,
-                category: selectedProduct.category,
-              }}
-              onSubmit={async (formData) => {
-                try {
-                  await updateProduct({
-                    url: `/products/${selectedProduct._id}`,
-                    data: {
-                      name: formData.name,
-                      price: Number(formData.price),
-                      stockQuantity: Number(formData.stock),
-                      category: formData.category,
-                    },
-                  }).unwrap();
-
-                  toast.current.show({
-                    severity: "success",
-                    summary: "Product Updated",
-                    detail: "Product updated successfully",
-                    life: 3000,
-                  });
-
-                  getProducts({ url: "/products" });
-
-                  setTimeout(() => {
-                    setDialogVisible(false);
-                  }, 500);
-                } catch (error) {
-                  toast.current?.show({
-                    severity: "error",
-                    summary: "Update Failed",
-                    detail: error?.data?.message || "Unable to update product",
-                    life: 3000,
-                  });
-                }
-              }}
-            />
-          )}
-        </Dialog>
-      </div>
-    </>
+            return (
+              <tr
+                key={product._id}
+                className="group hover:bg-brand-50/35 transition-colors"
+              >
+                <td className="px-4 py-3 max-w-[240px]">
+                  <button
+                    type="button"
+                    onClick={() => onView?.(product)}
+                    className="flex items-center gap-2.5 text-left focus:outline-none min-w-0 w-full"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-50 to-surface-muted border border-line text-[11px] font-display font-bold text-brand-800">
+                      {product.name?.slice(0, 2).toUpperCase() || "SK"}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold text-ink group-hover:text-brand-700 transition truncate">
+                        {product.name}
+                      </p>
+                      {product.description && (
+                        <p className="text-[11px] text-ink-muted truncate">
+                          {product.description}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                </td>
+                <td className="px-3 py-3 whitespace-nowrap">
+                  <span className="rounded-md border border-line bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary">
+                    {product.sku}
+                  </span>
+                </td>
+                <td className="px-3 py-3 whitespace-nowrap text-xs font-medium text-ink-secondary">
+                  {product.category || "—"}
+                </td>
+                <td className="px-3 py-3 text-right whitespace-nowrap font-mono text-xs font-semibold text-ink tabular-nums">
+                  {formatCurrency(product.price)}
+                </td>
+                <td className="px-3 py-3 w-[124px]">
+                  <div className="flex items-center justify-between text-[11px] font-mono mb-1 tabular-nums">
+                    <span className="font-semibold text-ink">{qty}</span>
+                    <span className="text-ink-subtle">/{threshold}</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden">
+                    <div
+                      className={cn("h-full rounded-full", health.barClass)}
+                      style={{ width: `${health.pct}%` }}
+                    />
+                  </div>
+                </td>
+                <td className="px-3 py-3 whitespace-nowrap">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                      health.badgeClass
+                    )}
+                  >
+                    {health.label}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onView?.(product)}
+                      className="rounded-lg p-1.5 text-ink-muted hover:bg-brand-50 hover:text-brand-700 transition"
+                      title="View details"
+                      aria-label={`View ${product.name}`}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit?.(product)}
+                        className="rounded-lg p-1.5 text-ink-muted hover:bg-emerald-50 hover:text-emerald-700 transition"
+                        title="Edit product"
+                        aria-label={`Edit ${product.name}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => onDelete?.(product)}
+                        className="rounded-lg p-1.5 text-ink-muted hover:bg-rose-50 hover:text-rose-600 transition"
+                        title="Deactivate product"
+                        aria-label={`Delete ${product.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

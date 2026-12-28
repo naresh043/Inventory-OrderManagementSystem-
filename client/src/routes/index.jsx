@@ -1,90 +1,93 @@
-import { useContext } from "react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import Login from "../pages/Login";
-import AccessDenied from "../pages/AccessDenied";
-import NotFound from "../pages/NotFound";
 import PrivateRoute from "../components/auth/PrivateRoute";
 import MainLayout from "../layout/MainLayout";
+import { FullPageLoader } from "../components/common/GlobalLoader";
 
-import ProductsPage from "../pages/products/ProductsPage";
-import UsersPage from "../pages/users/UserPage";
-import StocksPage from "../pages/stocks/StocksPage";
-import OrdersPage from "../pages/orders/OrdersPage";
+// Lazy-loaded pages for optimal bundle splitting
+const LandingPage = lazy(() => import("../pages/LandingPage"));
+const Login = lazy(() => import("../pages/Login"));
+const SignupPage = lazy(() => import("../pages/SignupPage"));
+const AccessDenied = lazy(() => import("../pages/AccessDenied"));
+const NotFound = lazy(() => import("../pages/NotFound"));
 
-import { roleDashboardMap } from "../utils/roleDashboardMap";
-import { AuthContext } from "../context/authContextValue";
-
-const RoleDashboard = () => {
-  const { user } = useContext(AuthContext);
-  const Dashboard = roleDashboardMap[user?.role];
-
-  return Dashboard ? <Dashboard /> : <Navigate to="/login" />;
-};
+const Dashboard = lazy(() => import("../pages/dashboard/Dashboard"));
+const ProductsPage = lazy(() => import("../pages/products/ProductsPage"));
+const OrdersPage = lazy(() => import("../pages/orders/OrdersPage"));
+const StocksPage = lazy(() => import("../pages/stocks/StocksPage"));
+const UsersPage = lazy(() => import("../pages/users/UserPage"));
+const AiAssistantPage = lazy(() => import("../pages/ai/AiAssistantPage"));
+const ProfilePage = lazy(() => import("../pages/profile/ProfilePage"));
 
 const AppRoutes = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/access-denied" element={<AccessDenied />} />
+      <Suspense fallback={<FullPageLoader />}>
+        <Routes>
+          {/* Public Marketing & Auth Routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/access-denied" element={<AccessDenied />} />
 
-        {/* Protected */}
-        <Route
-          element={
-            <PrivateRoute>
-              <MainLayout />
-            </PrivateRoute>
-          }
-        >
-          {/* 🔥 SINGLE DASHBOARD ROUTE */}
-          <Route index element={<RoleDashboard />} />
-
-          {/* USERS (ADMIN ONLY) */}
+          {/* Protected Workspace Shell */}
           <Route
-            path="/users"
             element={
-              <PrivateRoute roles={["admin"]}>
-                <UsersPage />
+              <PrivateRoute>
+                <MainLayout />
               </PrivateRoute>
             }
-          />
+          >
+            <Route path="/dashboard" element={<Dashboard />} />
 
-          {/* PRODUCTS (ADMIN, SALES, VIEWER) */}
-          <Route
-            path="/products"
-            element={
-              <PrivateRoute roles={["admin", "sales", "viewer","warehouse"]}>
-                <ProductsPage />
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/products"
+              element={
+                <PrivateRoute roles={["admin", "sales", "warehouse", "viewer"]}>
+                  <ProductsPage />
+                </PrivateRoute>
+              }
+            />
 
-          {/* ORDERS (ADMIN, SALES, VIEWER) */}
-          <Route
-            path="/orders"
-            element={
-              <PrivateRoute roles={["admin", "sales", "viewer"]}>
-                <OrdersPage />
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/orders"
+              element={
+                <PrivateRoute roles={["admin", "sales", "viewer"]}>
+                  <OrdersPage />
+                </PrivateRoute>
+              }
+            />
 
-          {/* STOCK (ADMIN, WAREHOUSE) */}
-          <Route
-            path="/stock"
-            element={
-              <PrivateRoute roles={["admin", "warehouse"]}>
-                <StocksPage />
-              </PrivateRoute>
-            }
-          />
-        </Route>
+            <Route
+              path="/stock"
+              element={
+                <PrivateRoute roles={["admin", "warehouse"]}>
+                  <StocksPage />
+                </PrivateRoute>
+              }
+            />
 
-        {/* Fallback */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+            <Route
+              path="/users"
+              element={
+                <PrivateRoute roles={["admin"]}>
+                  <UsersPage />
+                </PrivateRoute>
+              }
+            />
+
+            <Route path="/ai-assistant" element={<AiAssistantPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+
+          {/* Convenient alias */}
+          <Route path="/home" element={<Navigate to="/" replace />} />
+
+          {/* 404 Fallback */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

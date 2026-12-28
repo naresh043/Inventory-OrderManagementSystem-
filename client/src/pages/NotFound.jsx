@@ -1,21 +1,41 @@
 import { Link } from "react-router-dom";
+import { Compass, ArrowLeft, Home } from "lucide-react";
+import Button from "../components/ui/Button";
+import useAuth from "../hooks/useAuth";
 
 const NotFound = () => {
+  const { user } = useAuth();
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4 text-center">
-      <h1 className="text-6xl font-bold text-indigo-600 mb-2">404</h1>
-      <h2 className="text-2xl font-semibold text-gray-800 mb-2">
-        Page Not Found
-      </h2>
-      <p className="text-gray-600 mb-6">
-        The page you are looking for does not exist.
-      </p>
-      <Link
-        to="/"
-        className="rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
-      >
-        Back to Dashboard
-      </Link>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8 sm:p-10 text-center shadow-[var(--shadow-card)]">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 border border-brand-200/80">
+          <Compass className="h-8 w-8" />
+        </div>
+
+        <p className="font-mono text-5xl font-extrabold tracking-tight text-pine-900">
+          4<span className="text-brand-600">0</span>4
+        </p>
+        <h1 className="mt-2 text-2xl font-display font-bold text-ink">
+          Page Not Found
+        </h1>
+        <p className="mt-2.5 text-sm text-ink-muted leading-relaxed">
+          The route you requested doesn&apos;t exist or may have been moved.
+        </p>
+
+        <div className="mt-7 flex flex-col sm:flex-row gap-2.5 justify-center">
+          <Link to={user ? "/dashboard" : "/"} className="flex-1 sm:flex-initial">
+            <Button variant="primary" leftIcon={ArrowLeft} className="w-full">
+              {user ? "Go to Dashboard" : "Back to Home"}
+            </Button>
+          </Link>
+          <Link to="/" className="flex-1 sm:flex-initial">
+            <Button variant="outline" leftIcon={Home} className="w-full">
+              Showcase
+            </Button>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 };

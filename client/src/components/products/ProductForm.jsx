@@ -1,142 +1,174 @@
 import { useState } from "react";
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
-import { Divider } from "primereact/divider";
-import { Dropdown } from "primereact/dropdown";
-
+import { Package, Hash, Tag, IndianRupee, Boxes, AlertTriangle, Sparkles } from "lucide-react";
+import { Field, Input, Select, Textarea } from "../ui/Input";
+import Button from "../ui/Button";
+import { PRODUCT_CATEGORIES } from "../../utils/constants";
 import { validateProduct } from "../../utils/validators";
 
-const ProductForm = ({ initialData = {}, onSubmit }) => {
-  const categories = [
-    { label: "Electronics", value: "Electronics" },
-    { label: "Accessories", value: "Accessories" },
-    { label: "Furniture", value: "Furniture" },
-  ];
+const generateSku = () => {
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const stamp = String(Date.now()).slice(-4);
+  return `SKU-${stamp}-${rand}`;
+};
 
+export default function ProductForm({
+  initialData = {},
+  isEdit = false,
+  loading = false,
+  onSubmit,
+  onCancel,
+}) {
   const [values, setValues] = useState({
     name: initialData.name || "",
-    price: initialData.price || "",
-    stock: initialData.stock || "",
-    category: initialData.category || "",
+    sku: initialData.sku || generateSku(),
+    category: initialData.category || "Electronics",
+    price: initialData.price ?? "",
+    stock: initialData.stockQuantity ?? initialData.stock ?? "",
+    reorderLevel: initialData.reorderLevel ?? 10,
+    description: initialData.description || "",
   });
 
   const [errors, setErrors] = useState({});
 
-  const handleChange = (e) => {
-    setValues({ ...values, [e.target.name]: e.target.value });
+  const setField = (key, value) => {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
     const errs = validateProduct(values);
-    if (Object.keys(errs).length) {
+    if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
-    onSubmit(values);
+
+    onSubmit({
+      name: values.name.trim(),
+      sku: values.sku.trim().toUpperCase() || generateSku(),
+      category: values.category,
+      price: Number(values.price),
+      stockQuantity: Number(values.stock),
+      reorderLevel: values.reorderLevel === "" ? 10 : Number(values.reorderLevel),
+      description: values.description.trim(),
+    });
   };
 
-  const isButtonDisabled =
-    !values.name || !values.price || !values.stock || !values.category;
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <i className="pi pi-box text-indigo-600 text-lg" />
-        <h2 className="text-lg font-semibold text-gray-900">
-          Product Information
-        </h2>
-      </div>
-
-      <Divider className="!my-2" />
-
-      <div className="space-y-1">
-        <label className="text-sm font-medium text-gray-600">
-          Product Name
-        </label>
-
-        <div className="relative">
-          <i className="pi pi-tag absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <InputText
-            name="name"
-            value={values.name}
-            onChange={handleChange}
-            placeholder="e.g. Wireless Mouse"
-            className={`w-full pl-9 ${errors.name ? "p-invalid" : ""}`}
-          />
-        </div>
-
-        {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-600">Price</label>
-
-          <div className="relative">
-            <i className="pi pi-wallet absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-            <InputText
-              name="price"
-              value={values.price}
-              onChange={handleChange}
-              placeholder="e.g. 1499"
-              className={`w-full pl-9 ${errors.price ? "p-invalid" : ""}`}
-            />
-          </div>
-
-          {errors.price && (
-            <p className="text-xs text-red-500">{errors.price}</p>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-600">Category</label>
-
-          <Dropdown
-            value={values.category}
-            options={categories}
-            onChange={(e) => setValues({ ...values, category: e.value })}
-            placeholder="Choose a category"
-            className={`w-full ${errors.category ? "p-invalid" : ""}`}
-          />
-
-          {errors.category && (
-            <p className="text-xs text-red-500">{errors.category}</p>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-600">
-            Stock Quantity
-          </label>
-
-          <div className="relative">
-            <i className="pi pi-database absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-            <InputText
-              name="stock"
-              value={values.stock}
-              onChange={handleChange}
-              placeholder="e.g. 50"
-              className={`w-full pl-9 ${errors.stock ? "p-invalid" : ""}`}
-            />
-          </div>
-
-          {errors.stock && (
-            <p className="text-xs text-red-500">{errors.stock}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-3 pt-4 border-t">
-        <Button
-          label="Save Product"
-          icon="pi pi-save"
-          disabled={isButtonDisabled}
-          onClick={handleSubmit}
-          className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700"
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field label="Product Name" htmlFor="prod-name" error={errors.name} required>
+        <Input
+          id="prod-name"
+          value={values.name}
+          onChange={(e) => setField("name", e.target.value)}
+          placeholder="e.g. Ergonomic Wireless Mouse"
+          leftIcon={Package}
+          error={errors.name}
         />
-      </div>
-    </div>
-  );
-};
+      </Field>
 
-export default ProductForm;
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Field label="SKU Code" htmlFor="prod-sku" hint="Auto-uppercase unique identifier">
+          <Input
+            id="prod-sku"
+            value={values.sku}
+            disabled={isEdit}
+            onChange={(e) => setField("sku", e.target.value.toUpperCase())}
+            placeholder="SKU-1042-AX"
+            leftIcon={Hash}
+            className="font-mono"
+            rightSlot={
+              !isEdit ? (
+                <button
+                  type="button"
+                  onClick={() => setField("sku", generateSku())}
+                  className="rounded-md p-1 text-brand-700 hover:bg-brand-50 transition"
+                  title="Generate new SKU"
+                  aria-label="Generate SKU"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                </button>
+              ) : null
+            }
+          />
+        </Field>
+
+        <Field label="Category" htmlFor="prod-category" error={errors.category} required>
+          <Select
+            id="prod-category"
+            value={values.category}
+            onChange={(e) => setField("category", e.target.value)}
+            options={PRODUCT_CATEGORIES}
+            leftIcon={Tag}
+            error={errors.category}
+          />
+        </Field>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-4">
+        <Field label="Unit Price (₹)" htmlFor="prod-price" error={errors.price} required>
+          <Input
+            id="prod-price"
+            type="number"
+            min="0.01"
+            step="any"
+            value={values.price}
+            onChange={(e) => setField("price", e.target.value)}
+            placeholder="1499"
+            leftIcon={IndianRupee}
+            error={errors.price}
+          />
+        </Field>
+
+        <Field label="Stock Qty" htmlFor="prod-stock" error={errors.stock} required>
+          <Input
+            id="prod-stock"
+            type="number"
+            min="0"
+            step="1"
+            value={values.stock}
+            onChange={(e) => setField("stock", e.target.value)}
+            placeholder="50"
+            leftIcon={Boxes}
+            error={errors.stock}
+          />
+        </Field>
+
+        <Field label="Reorder Level" htmlFor="prod-reorder" error={errors.reorderLevel}>
+          <Input
+            id="prod-reorder"
+            type="number"
+            min="0"
+            step="1"
+            value={values.reorderLevel}
+            onChange={(e) => setField("reorderLevel", e.target.value)}
+            placeholder="10"
+            leftIcon={AlertTriangle}
+            error={errors.reorderLevel}
+          />
+        </Field>
+      </div>
+
+      <Field label="Description" htmlFor="prod-desc" hint="Optional specification or storage note">
+        <Textarea
+          id="prod-desc"
+          rows={3}
+          value={values.description}
+          onChange={(e) => setField("description", e.target.value)}
+          placeholder="Add supplier specs, dimensions, or bin location notes..."
+        />
+      </Field>
+
+      <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel} disabled={loading}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" loading={loading}>
+          {isEdit ? "Save Changes" : "Create Product"}
+        </Button>
+      </div>
+    </form>
+  );
+}

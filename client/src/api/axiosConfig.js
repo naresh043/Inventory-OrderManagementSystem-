@@ -1,50 +1,51 @@
 import axios from "axios";
 import { API_BASE_URL } from "../config/env";
+import { isDemoMode } from "../demo/demoStore";
 
-/**
- * Axios instance configuration
- */
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-/**
- * Request Interceptor
- * Adds JWT token to Authorization header
- */
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
-
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-/**
- * Response Interceptor
- * Handles common API errors
- */
-  
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const isAuthRequest =
+      error.config?.url?.includes("/auth/login") ||
+      error.config?.url?.includes("/auth/signup");
+
+    if (status === 401 && !isAuthRequest && !isDemoMode()) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+      if (
+        window.location.pathname !== "/login" &&
+        window.location.pathname !== "/signup" &&
+        window.location.pathname !== "/"
+      ) {
+        window.location.href = "/login";
+      }
     }
 
     return Promise.reject(
-      error.response?.data?.message || error.message
+      error.response?.data?.message ||
+        (error.code === "ECONNABORTED"
+          ? "Request timed out. Please check your connection."
+          : error.message || "Request failed")
     );
   }
 );

@@ -1,12 +1,21 @@
-/* ---------- SAFE GLOBAL RESET ---------- */
+/* StockPulse global base layer — kept lightweight so Tailwind v4 tokens win everywhere */
 @layer base {
-  html, body {
+  html,
+  body {
     margin: 0;
     padding: 0;
   }
 
-  h1, h2, h3, h4, h5, h6,
-  p, ul, ol, li {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol,
+  li {
     margin: 0;
   }
 }

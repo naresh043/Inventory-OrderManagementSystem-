@@ -1,14 +1,1 @@
-/* Make PrimeReact Password fill its container cleanly */
-.p-password {
-  width: 100%;
-  position: relative;
-}
-
-.p-password-input {
-  width: 100%;
-}
-
-.p-password-show-icon,
-.p-password-hide-icon {
-  cursor: pointer;
-}
+/* Kept minimal — Login styling now uses StockPulse design system tokens */

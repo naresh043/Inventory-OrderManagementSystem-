@@ -1,26 +1,32 @@
 export const roleMenus = {
   admin: [
-    { label: "Dashboard", icon: "pi pi-home", path: "/" },
-    { label: "Users", icon: "pi pi-users", path: "/users" },
-    { label: "Products", icon: "pi pi-box", path: "/products" },
-    { label: "Orders", icon: "pi pi-shopping-cart", path: "/orders" },
-    { label: "Stock", icon: "pi pi-database", path: "/stock" },
+    { label: "Dashboard", iconName: "LayoutDashboard", path: "/dashboard", group: "Overview" },
+    { label: "Products", iconName: "Package", path: "/products", group: "Operations" },
+    { label: "Orders", iconName: "ShoppingBag", path: "/orders", group: "Operations" },
+    { label: "Stock & Logs", iconName: "Boxes", path: "/stock", group: "Operations" },
+    { label: "Users & Roles", iconName: "Users", path: "/users", group: "Governance" },
+    { label: "AI Assistant", iconName: "Sparkles", path: "/ai-assistant", group: "Intelligence" },
+    { label: "Profile", iconName: "UserCircle2", path: "/profile", group: "Account" },
   ],
-
   sales: [
-    { label: "Dashboard", icon: "pi pi-home", path: "/" },
-    { label: "Orders", icon: "pi pi-shopping-cart", path: "/orders" },
-    { label: "Products", icon: "pi pi-box", path: "/products" },
+    { label: "Dashboard", iconName: "LayoutDashboard", path: "/dashboard", group: "Overview" },
+    { label: "Orders", iconName: "ShoppingBag", path: "/orders", group: "Operations" },
+    { label: "Products", iconName: "Package", path: "/products", group: "Operations" },
+    { label: "AI Assistant", iconName: "Sparkles", path: "/ai-assistant", group: "Intelligence" },
+    { label: "Profile", iconName: "UserCircle2", path: "/profile", group: "Account" },
   ],
-
   warehouse: [
-    { label: "Dashboard", icon: "pi pi-home", path: "/" },
-    { label: "Stock", icon: "pi pi-database", path: "/stock" },
+    { label: "Dashboard", iconName: "LayoutDashboard", path: "/dashboard", group: "Overview" },
+    { label: "Stock & Logs", iconName: "Boxes", path: "/stock", group: "Operations" },
+    { label: "Products", iconName: "Package", path: "/products", group: "Operations" },
+    { label: "AI Assistant", iconName: "Sparkles", path: "/ai-assistant", group: "Intelligence" },
+    { label: "Profile", iconName: "UserCircle2", path: "/profile", group: "Account" },
   ],
-
   viewer: [
-    { label: "Dashboard", icon: "pi pi-home", path: "/" },
-    { label: "Products", icon: "pi pi-box", path: "/products" },
-    { label: "Orders", icon: "pi pi-shopping-cart", path: "/orders" },
+    { label: "Dashboard", iconName: "LayoutDashboard", path: "/dashboard", group: "Overview" },
+    { label: "Products", iconName: "Package", path: "/products", group: "Operations" },
+    { label: "Orders", iconName: "ShoppingBag", path: "/orders", group: "Operations" },
+    { label: "AI Assistant", iconName: "Sparkles", path: "/ai-assistant", group: "Intelligence" },
+    { label: "Profile", iconName: "UserCircle2", path: "/profile", group: "Account" },
   ],
 };

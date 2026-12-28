@@ -1,137 +1,167 @@
 import { useState } from "react";
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
-import { Divider } from "primereact/divider";
-
-const DEFAULT_FORM = {
-  name: "",
-  email: "",
-  password: "",
-  role: "viewer",
-};
+import { User, Mail, Lock, CheckCircle2 } from "lucide-react";
+import { Field, Input, PasswordInput } from "../ui/Input";
+import Button from "../ui/Button";
+import { ROLE_META, ROLE_OPTIONS } from "../../utils/constants";
+import { validateUserCreate } from "../../utils/validators";
+import { cn } from "../../utils/cn";
 
 export default function UserForm({
-  initialData = DEFAULT_FORM,
-  onSubmit,
+  initialData = {},
   isEdit = false,
+  loading = false,
+  onSubmit,
+  onCancel,
 }) {
-  const [formData, setFormData] = useState(() => ({
+  const [formData, setFormData] = useState({
+    id: initialData?.id,
     name: initialData?.name || "",
     email: initialData?.email || "",
     password: "",
     role: initialData?.role || "viewer",
-    id: initialData?.id,
-  }));
+  });
+  const [errors, setErrors] = useState({});
 
-  const handleChange = (key, value) => {
+  const setField = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const handleSubmit = () => {
-    onSubmit(formData);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!isEdit) {
+      const errs = validateUserCreate(formData);
+      if (Object.keys(errs).length > 0) {
+        setErrors(errs);
+        return;
+      }
+      onSubmit({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        role: formData.role,
+      });
+      return;
+    }
+
+    onSubmit({ id: formData.id, role: formData.role });
   };
 
-  // ✅ CHECK IF DATA CHANGED (EDIT MODE)
-  const initialRole = initialData?.role || "viewer";
-  const isChanged = isEdit ? formData.role !== initialRole : true;
-
-  // ✅ FINAL DISABLE LOGIC
-  const isButtonDisabled = isEdit
-    ? !formData.name || !formData.email || !formData.role || !isChanged
-    : !formData.name || !formData.email || !formData.password || !formData.role;
+  const selectedMeta = ROLE_META[formData.role] || ROLE_META.viewer;
+  const unchanged = isEdit && formData.role === initialData?.role;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <i className="pi pi-user-edit text-indigo-600 text-lg" />
-        <h2 className="text-lg font-semibold text-gray-900">
-          User Information
-        </h2>
-      </div>
-
-      <Divider className="!my-2" />
-
-      <div className="space-y-1">
-        <label className="text-sm font-medium text-gray-600">Name</label>
-
-        <div className="relative">
-          <i className="pi pi-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <InputText
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Field label="Full Name" htmlFor="user-name" error={errors.name} required>
+          <Input
+            id="user-name"
+            disabled={isEdit}
             value={formData.name}
-            disabled={isEdit}
-            placeholder="e.g. Naresh Kumar"
-            className={`w-full pl-9 ${
-              isEdit ? "bg-gray-100 cursor-not-allowed" : ""
-            }`}
-            onChange={(e) => handleChange("name", e.target.value)}
+            onChange={(e) => setField("name", e.target.value)}
+            placeholder="e.g. Priya Sharma"
+            leftIcon={User}
+            error={errors.name}
           />
-        </div>
-      </div>
+        </Field>
 
-      <div className="space-y-1">
-        <label className="text-sm font-medium text-gray-600">Email</label>
-
-        <div className="relative">
-          <i className="pi pi-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <InputText
+        <Field label="Work Email" htmlFor="user-email" error={errors.email} required>
+          <Input
+            id="user-email"
+            type="email"
+            disabled={isEdit}
             value={formData.email}
-            disabled={isEdit}
-            placeholder="e.g. naresh@example.com"
-            className={`w-full pl-9 ${
-              isEdit ? "bg-gray-100 cursor-not-allowed" : ""
-            }`}
-            onChange={(e) => handleChange("email", e.target.value)}
+            onChange={(e) => setField("email", e.target.value)}
+            placeholder="priya@company.com"
+            leftIcon={Mail}
+            error={errors.email}
           />
-        </div>
+        </Field>
       </div>
 
       {!isEdit && (
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-600">Password</label>
-
-          <div className="relative">
-            <i className="pi pi-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-            <InputText
-              type="password"
-              value={formData.password}
-              placeholder="Minimum 6 characters"
-              className="w-full pl-9"
-              onChange={(e) => handleChange("password", e.target.value)}
-            />
-          </div>
-        </div>
+        <Field
+          label="Temporary Password"
+          htmlFor="user-password"
+          error={errors.password}
+          hint="Minimum 6 characters; share securely with the team member"
+          required
+        >
+          <PasswordInput
+            id="user-password"
+            value={formData.password}
+            onChange={(e) => setField("password", e.target.value)}
+            placeholder="Enter password (min 6 chars)"
+            leftIcon={Lock}
+            error={errors.password}
+          />
+        </Field>
       )}
 
-      <div className="space-y-1">
-        <label className="text-sm font-medium text-gray-600">Role</label>
-
-        <div className="relative">
-          <i className="pi pi-id-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-          <select
-            value={formData.role}
-            onChange={(e) => handleChange("role", e.target.value)}
-            className="w-full pl-9 border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="" disabled>
-              Select user role
-            </option>
-            <option value="admin">Admin</option>
-            <option value="sales">Sales</option>
-            <option value="viewer">Viewer</option>
-            <option value="warehouse">Warehouse</option>
-          </select>
+      {/* Visual Role Selector */}
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-secondary mb-2">
+          Assign Role <span className="text-rose-500">*</span>
+        </p>
+        <div className="grid sm:grid-cols-2 gap-2.5">
+          {ROLE_OPTIONS.map((opt) => {
+            const meta = ROLE_META[opt.value];
+            const active = formData.role === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setField("role", opt.value)}
+                className={cn(
+                  "rounded-xl border p-3 text-left transition",
+                  active
+                    ? "border-brand-500 bg-brand-50/70 ring-2 ring-brand-500/20"
+                    : "border-line bg-white hover:border-line-strong"
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-ink">{meta.label}</span>
+                  <span
+                    className={cn(
+                      "h-2.5 w-2.5 rounded-full",
+                      active ? meta.dotClass : "bg-surface-muted"
+                    )}
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-ink-muted line-clamp-1">
+                  {meta.tagline}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex justify-end gap-3 pt-4 border-t">
-        <Button
-          label={isEdit ? "Update User" : "Create User"}
-          icon="pi pi-check"
-          disabled={isButtonDisabled}
-          onClick={handleSubmit}
-          className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700"
-        />
+      {/* Live Permission Preview */}
+      <div className="rounded-xl border border-line bg-surface-subtle/60 p-3.5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-2">
+          {selectedMeta.label} Access Preview
+        </p>
+        <ul className="space-y-1.5">
+          {selectedMeta.permissions.slice(0, 3).map((perm) => (
+            <li key={perm} className="flex items-center gap-2 text-xs text-ink-secondary">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>{perm}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+
+      <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
+        {onCancel && (
+          <Button variant="outline" onClick={onCancel} disabled={loading}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" loading={loading} disabled={unchanged}>
+          {isEdit ? "Update Role" : "Create Account"}
+        </Button>
+      </div>
+    </form>
   );
 }
